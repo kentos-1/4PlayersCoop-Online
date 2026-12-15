@@ -2,6 +2,7 @@
 #include "coop_camera_view.h"
 #include "coop_menu.h"
 #include "coop_input_bridge.h"
+#include "coop_online.h"
 #include <algorithm>
 #include <array>
 #include <atomic>
@@ -3044,6 +3045,106 @@ bool menu_can_draw(coop_menu::Menu& menu, bool hasOverlayStatus) {
     return false;
 }
 
+// Dedicated mode: never assign local devices, enable the shared camera or
+// accept entity handles over the network. A guest sees P1 in its first free slot.
+void run_online(const RemovalSupport& cleanup) {
+    using namespace coop_online;
+    auto api = shvi::api();
+    const auto owner = shvi_engine_hash("VI_COOP_REQUEST_PED_OWNER");
+    if (!api->native_exists(owner) || !cleanup.context) {
+        api->log("story_probe: online requires the patched co-op core");
+        return;
+    }
+    Bridge bridge;
+    std::array<CloneSlot, 4> actors{};
+    std::array<Track, 4> tracks{};
+    std::array<std::uint64_t, 4> retry{};
+    std::vector<PendingSpawn> queue;
+    unsigned rendered = 0;
+    api->log("story_probe: online mode, waiting for companion");
+    for (;;) {
+        api->script_wait(0);
+        const auto now = clock_ms();
+        const auto player = A::PLAYER_PED_ID();
+        if (!valid(player) || !A::IS_PLAYER_PLAYING(A::GET_PLAYER_INDEX()) ||
+            !A::IS_SCREEN_FADED_IN() || !A::IS_GAMEPLAY_CAM_RENDERING() || ped_is_dead(player, true, true)) {
+            bridge.exchange(nullptr, 0);
+            continue;
+        }
+        const auto pos = A::GET_ENTITY_COORDS(player, true);
+        const auto fwd = A::GET_ENTITY_FORWARD_VECTOR(player);
+        const Pose local{pos.x, pos.y, pos.z, std::atan2(-fwd.x, fwd.y)};
+        const bool ready = local.valid() && (pos.x || pos.y || pos.z) &&
+            !A::IS_PED_IN_ANY_VEHICLE(player, false, false, false);
+        auto room = bridge.exchange(ready ? &local : nullptr, rendered);
+        rendered = 0;
+        if (!ready) room = {};
+        if (reunite_pressed()) {
+            if (const auto p = room.meeting_point())
+                A::SET_ENTITY_COORDS(player, {p->x, p->y, p->z}, false, false, false, false, -1.f);
+        }
+        for (auto it = removals.begin(); it != removals.end();)
+            it = advance_cleanup(it, player, cleanup, now, [](auto){}, [](auto){ return false; });
+        // A pending task must be drained even after the guest disconnects.
+        for (auto it = queue.begin(); it != queue.end();) {
+            if (!it->sample || it->sample->SpawnPinLost()) { ++it; continue; }
+            it->sample->Tick();
+            const auto h = it->sample->ConfirmedSpawn();
+            if (!valid(h) && !it->endedWithoutActor()) { ++it; continue; }
+            const auto i = it->slotId;
+            const bool duplicate = std::any_of(actors.begin(), actors.end(),
+                [&](const CloneSlot& a){ return same(h, a.actor); });
+            if (valid(h) && !duplicate && !detaching(h)) {
+                const auto current = A::PLAYER_PED_ID();
+                if (!dispatched() || !valid(current)) { ++it; continue; }
+                const bool exists = A::DOES_ENTITY_EXIST(h);
+                if (!dispatched()) { ++it; continue; }
+                if (exists && !same(h, player) && !same(h, current)) {
+                    actors[i].actor = h;
+                    actors[i].slotId = i;
+                    A::SET_BLOCKING_OF_NON_TEMPORARY_EVENTS(h, true);
+                    A::TASK_STAND_STILL(h, -1);
+                }
+            }
+            retry[i] = now + 3000;
+            it = queue.erase(it);
+        }
+        for (unsigned i = 0; i < 4; ++i) {
+            auto& actor = actors[i];
+            const bool nearby = room.remote(i) && room.poses[i].distance2(local) <=
+                (valid(actor.actor) ? 22500 : 14400);
+            if (valid(actor.actor)) {
+                if (!is_owned_clone(actor.actor, player)) {
+                    if (!dispatched()) continue;
+                } else if (nearby && !ped_is_dead(actor.actor, true, true)) {
+                    const auto p = tracks[i].update(room, i, now);
+                    A::SET_ENTITY_COORDS(actor.actor, {p.x, p.y, p.z}, false, false, false, false, -1.f);
+                    A::SET_ENTITY_HEADING(actor.actor, p.heading);
+                    rendered |= 1u << i;
+                    continue;
+                } else {
+                    removals.emplace_back(actor, Cleanup::Remove, now);
+                }
+                actor = {};
+                tracks[i] = {};
+            }
+            if (!nearby || now < retry[i] || cleaning(i) || queue.size() >= kMaxClones ||
+                find_active_clone(queue, i) != queue.end()) continue;
+            queue.emplace_back().slotId = i;
+        }
+        if (auto it = next_spawn(queue); it != queue.end()) {
+            const auto i = it->slotId;
+            if (!room.remote(static_cast<unsigned>(i)) || room.poses[i].distance2(local) > 14400) {
+                queue.erase(it);
+            } else if (shvi::invoke<std::int32_t>(owner) &&
+                       !start_spawn(it->sample, player, "online replica")) {
+                retry[i] = now + 3000;
+                queue.erase(it);
+            }
+        }
+    }
+}
+
 void run(void*) {
     auto api = shvi::api();
     init_paths();
@@ -3260,6 +3361,12 @@ void run(void*) {
         hasSecondaryTask, hasGetRelGroup && hasSetRelGroup, hasDefaultGroup && hasSetRelDef,
         hasGetBlockAI && hasBlockAI, hasAmbientAnims};
 
+    if (coop_setting_is(coopIni, "online", "on")) {
+        if (hasForward && hasGameplayView && hasScreenFade && hasHeading && hasInVeh &&
+            hasIsDead && hasPedDead && hasBlockAI && hasStand) run_online(cleanupSupport);
+        else api->log("story_probe: online mode missing required natives");
+        return;
+    }
     Ref player{};
     while (!valid(player = A::PLAYER_PED_ID()) || !A::IS_PLAYER_PLAYING(A::GET_PLAYER_INDEX()) ||
            (hasGameplayView && !A::IS_GAMEPLAY_CAM_RENDERING()) ||

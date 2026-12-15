@@ -10,6 +10,7 @@ patches/larp-v1.2.4-coop.patch patches/scripthook-vi-coop.patch patches/minhook-
 probe/CMakeLists.txt probe/coop_camera_core.cmake probe/coop_camera_bridge.inl
 probe/coop_camera_view.h probe/coop_spawn_bridge.inl probe/coop_menu.h probe/coop_health.h
 probe/coop_input_bridge.cpp probe/coop_input_bridge.h probe/story_probe.cpp
+probe/coop_online.cpp probe/coop_online.h
 probe/build/bridge_regression.cpp probe/build/coop_regression.cpp""".split()
 
 

@@ -1,5 +1,7 @@
 # 4PlayersCoop for GTA VI
 
+**Experimental separate-PC mode:** [Online setup / Настройка Online](online/README.md). Each PC runs its own game and camera. Only on-foot position and heading are exchanged, not missions or world state. The instructions below are for the original shared-screen mode.
+
 Experience GTA VI Story Mode with up to three friends through shared-screen cooperative gameplay. Play locally on the same PC or remotely using input-streaming tools, without dedicated multiplayer servers.
 
 **4PlayersCoop v1.1.0 for LarpCity 1.2.4.** Choose the matching version on [GitHub Releases](https://github.com/vyksav/4PlayersCoop/releases) before installing.

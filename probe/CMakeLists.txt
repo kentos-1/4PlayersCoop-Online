@@ -9,7 +9,7 @@ if(NOT EXISTS "${SHVI_SOURCE_DIR}/sdk/include/shvi/shvi.h" OR
     message(FATAL_ERROR "Set SHVI_SOURCE_DIR to the ScriptHook VI checkout containing the SDK and trainer sample.")
 endif()
 
-add_library(story_probe MODULE story_probe.cpp coop_input_bridge.cpp)
+add_library(story_probe MODULE story_probe.cpp coop_input_bridge.cpp coop_online.cpp)
 target_compile_features(story_probe PRIVATE cxx_std_17)
 target_include_directories(story_probe PRIVATE
     "${SHVI_SOURCE_DIR}/sdk/include"
@@ -23,7 +23,7 @@ if(LARP_BUILD_SHVI_CAMERA_CORE)
 endif()
 
 enable_testing()
-add_executable(coop_regression build/coop_regression.cpp build/bridge_regression.cpp coop_input_bridge.cpp)
+add_executable(coop_regression build/coop_regression.cpp build/bridge_regression.cpp coop_input_bridge.cpp coop_online.cpp)
 target_compile_features(coop_regression PRIVATE cxx_std_17)
 target_include_directories(coop_regression PRIVATE
     "${SHVI_SOURCE_DIR}/sdk/include"

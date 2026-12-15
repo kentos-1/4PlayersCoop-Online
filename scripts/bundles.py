@@ -10,6 +10,7 @@ from stage import digest
 
 COMMON = """Play-Coop.cmd README.md CONTROLS.md BUILD.md CONTRIBUTING.md CHANGELOG.md LICENSE THIRD_PARTY_NOTICES.md
 scripts/launch-coop.ps1 runtime/shvi/coop.ini runtime/shvi/natives/1794606036.json
+Play-Online.cmd online/client.py online/transport.py online/relay.py online/smoke.py online/requirements.txt online/README.md online/RELAY.md
 docs/GTAVI-Coop-Image1.jpg docs/GTAVI-Coop-Image2.jpg docs/GTAVI-Coop-Image3.jpg""".split()
 COMMON += ['licenses/' + name for name in """
 D3D12MA-MIT.txt D3D12MA-NOTICES.txt Dear-ImGui-MIT.txt Dear-ImGui-stb-NOTICES.txt
