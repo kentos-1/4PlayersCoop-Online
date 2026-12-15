@@ -1,140 +1,60 @@
-# 4PlayersCoop for GTA VI
+# 4PlayersCoop Online
 
-**Experimental separate-PC mode:** [Online setup / Настройка Online](online/README.md). Each PC runs its own game and camera. Only on-foot position and heading are exchanged, not missions or world state. The instructions below are for the original shared-screen mode.
+**GTA VI · Windows x64 · Alpha 1**
 
-Experience GTA VI Story Mode with up to three friends through shared-screen cooperative gameplay. Play locally on the same PC or remotely using input-streaming tools, without dedicated multiplayer servers.
+[**Скачать CoopEasy.exe**](https://github.com/kentos-1/4PlayersCoop-Online/releases/download/v0.1.0-online-alpha.1/CoopEasy.exe) · [Страница релиза](https://github.com/kentos-1/4PlayersCoop-Online/releases/tag/v0.1.0-online-alpha.1) · [Подробная инструкция](online/README.md)
 
-**4PlayersCoop v1.1.0 for LarpCity 1.2.4.** Choose the matching version on [GitHub Releases](https://github.com/vyksav/4PlayersCoop/releases) before installing.
+Один игрок создаёт комнату и отправляет ссылку ещё троим. Каждый запускает GTA VI на своём ПК, управляет своим персонажем и свободно поворачивает камеру. Транслировать экран, настраивать VPN или открывать порты на роутере не нужно.
 
-[Installation](#clean-installation) · [Upgrade](#upgrading-from-v100) · [Full controls](CONTROLS.md) · [Changelog](CHANGELOG.md) · [Support](#support-and-bug-reports)
+> **Что можно проверить в Alpha 1?** Попробуйте встретиться на одной улице и увидеть, как друг идёт и поворачивается. Мод передаёт только координаты и направление персонажей пешком. У каждого своя версия мира: машины, прохожие, миссии и прогресс не синхронизируются. Подключение с разных ПК и видимость персонажей ещё не подтверждены.
 
-![Shared-screen co-op in GTA VI Story Mode](docs/GTAVI-Coop-Image1.jpg)
+## Перед запуском · всем игрокам
 
-[More gameplay](docs/GTAVI-Coop-Image2.jpg) · [v1.1.0 Mod Menu](docs/GTAVI-Coop-Image3.jpg) · [v1.0.0 gameplay demo on YouTube](https://www.youtube.com/watch?v=LuQS2LR_EJQ)
+1. Проверьте, что у каждого на Windows x64 запускается своя копия GTA VI `1.0.2.1` через Vodka. Ориентир для этой сборки — Vodka `0.7.5`. Игра и Vodka в комплект не входят.
+2. **Сделайте резервную копию сохранений.** CoopEasy запускает отдельную копию Vodka, но сохранения могут остаться общими с обычной игрой.
+3. Закройте игру и старый клиент CoopOnline. Скачайте именно **`CoopEasy.exe`** из раздела **Assets**, а не архив исходников. Python и VISE вручную устанавливать не нужно.
+4. Откройте лаунчер. Если пути неверны, нажмите **Выбрать…** и укажите два файла:
 
-Version 1.1.0 adds configurable Friendly Fire, improves the Mod Menu layout and fixes device assignment issues. See the [changelog](CHANGELOG.md) for details.
+   | Поле | Что выбрать |
+   | --- | --- |
+   | Игра | `game_scarlett_master.exe` |
+   | Vodka | `vodka.exe`, не `vodka-launcher.exe` |
 
-## Features
+## Создать комнату · хост P1
 
-- Local co-op for 2, 3 or 4 players.
-- Automatic dynamic shared camera.
-- Individual keyboard and controller assignments.
-- Independent combat and target selection.
-- Cooperative driving and passenger combat.
-- Customizable player health bars.
-- Ammunition display and optional infinite ammunition.
-- Configurable Friendly Fire.
-- Manual and automatic teammate revival.
-- Individual loadouts and shared pickups.
-- Character appearance customization.
-- In-game co-op menu with controller support.
+1. Оставьте поле приглашения пустым и нажмите **Создать комнату**.
+2. Дождитесь, пока станет доступна кнопка **Скопировать**. При первом запуске лаунчер скачает `cloudflared` с GitHub и создаст временное подключение через Cloudflare.
+3. Нажмите **Скопировать** и отправьте ссылку друзьям в личном сообщении. Не публикуйте её: это приглашение в вашу комнату. Cloudflare может видеть передаваемые данные.
 
-## Requirements and compatibility
+## Войти по ссылке · гости P2–P4
 
-| Component | What you need |
+1. Скопируйте приглашение целиком, включая часть после `#`. Открывать его в браузере не нужно.
+2. В CoopEasy нажмите **Вставить → Подключиться**. Если хост только что создал комнату, подождите несколько секунд и повторите попытку.
+
+**Игра запустится автоматически у каждого.** Оставьте окно CoopEasy открытым до конца сеанса.
+
+## Как найти друг друга
+
+Загрузите сюжетный режим, закройте меню и выйдите из транспорта. Хосту лучше встать на ровной открытой площадке. Когда оба игрока передают позицию, гость может нажать **F6** в окне игры, чтобы переместиться к хосту. Не используйте F6 в здании или у обрыва: мод не проверяет поверхность.
+
+Пусть хост стоит на месте, а гость пройдёт мимо и развернётся. Затем поменяйтесь ролями. Проверьте на обоих экранах, виден ли движущийся персонаж, а не только метка.
+
+## Если что-то пошло не так
+
+| Что вы видите | Что сделать |
 | --- | --- |
-| Platform | Windows x64 with a working LarpCity installation and its runtime prerequisites |
-| Game | Your own GTA VI Xbox Series build `1.0.2.1` with `game_scarlett_master.exe` (PE timestamp `1794606036`) |
-| Stable track | **LARP 1.2.4** is the base. Other LARP versions and forks have not been officially validated. |
-| Input | One device per simultaneous player. Keyboard and mouse count as one device. See [controller mappings](CONTROLS.md). |
+| Комната не создаётся | Хосту нужен доступ к GitHub и Cloudflare. Проверьте подключение и повторите запуск комнаты. |
+| Приглашение не подходит | Попросите свежую ссылку из CoopEasy. После перезапуска комнаты старая ссылка не работает. |
+| Игра не запускается | Проверьте оба пути. Нажмите `Win + R`, введите `%LOCALAPPDATA%\4PlayersCoop\Easy` и откройте `vodka.log`. |
+| «Ожидание плагина» | Дождитесь окончания компиляции и загрузки мира. Если статус не меняется, проверьте загрузку `coop_online.asi` в `vise.log`. |
+| «Рядом», но видна только метка | Этот статус не гарантирует, что модель появилась. Сверьте версии игры, проверьте `vise.log` и [разбор статусов](online/README.md#что-проверять). При `lost replica identity` перезапустите игру. |
 
-Experimental AMD support is available through a separate build based on LARP-AMD 4.6. Compatibility, performance and stability may vary across GPU models.
+Чтобы войти повторно без перезапуска игры, нажмите **Отключиться** и оставьте лаунчер открытым. Если хост отключится, комната закроется для всех. Если вы уже закрыли CoopEasy, перед новым запуском закройте и игру.
 
-Keep AMD testing in a separate installation and follow that build's own instructions. Never mix its files with the stable package.
+---
 
-Co-op runs in offline Story Mode. Everyone shares one view. Remote desktop tools such as Parsec can stream the host's session and forward inputs. Assign each guest only their own device. The mod has no built-in network multiplayer or split-screen.
+**Для разработчиков:** [Сборка и тесты](online/README.md#сборка-из-корня-проекта) · [Свой ретранслятор](online/RELAY.md) · [Исходники базового проекта](BUILD.md)
 
-## Clean installation
+Online основан на [4PlayersCoop от vyksav](https://github.com/vyksav/4PlayersCoop). Для оригинального режима на одном экране есть [отдельное руководство](SHARED-SCREEN.md). Его установка для Online не нужна.
 
-1. Set up LarpCity 1.2.4 in a fresh folder. Run its `configure.cmd` and confirm that `game-dir.txt` points to the folder containing the game executable. Check that Story Mode starts, then close it.
-2. Download `4PlayersCoop-v1.1.0-Windows-x64.zip` and the release's `SHA256SUMS.txt` from [GitHub Releases](https://github.com/vyksav/4PlayersCoop/releases). In PowerShell, run `Get-FileHash .\4PlayersCoop-v1.1.0-Windows-x64.zip -Algorithm SHA256` and compare the result with the ZIP's entry. Stop if they differ.
-3. Extract the **entire Windows ZIP** into LarpCity. You should see `Play-Coop.cmd`, `PROVENANCE.json` and the ZIP's own `SHA256SUMS.txt` beside `game-dir.txt`. Keep the downloaded outer checksum file elsewhere.
-4. Run **Play-Coop.cmd**. Once you can move in Story Mode, press **F8** and select **P2 → Create P2**.
-
-The launcher checks the packaged host (`bin/larp-coop.exe`), core (`runtime/shvi/shvi_core.dll`) and plugin (`runtime/shvi/plugins/story_probe.asi`) against both internal records. If a component fails verification, re-extract the complete matching ZIP. The package already places each file where it belongs.
-
-## Upgrading from v1.0.0
-
-1. Close the game and launcher. Back up the entire old installation outside the destination. Include all of `profile/` (saves and device assignments in `profile/data/`, including `coop-input.cfg` if present), `runtime/shvi/coop.ini` and the LarpCity files `controls.ini`, `options.ini`, `game-dir.txt`, `cache/` and `data/`. Back up any custom save or cache locations too.
-2. Follow clean installation steps 1 through 3 in a fresh LarpCity 1.2.4 folder. Before starting co-op, copy the old `profile/` beside the new `Play-Coop.cmd`. Restore `controls.ini`, `options.ini` and `game-dir.txt` beside it and verify the game path. If the old setup had a nested `LarpCity/`, take these files and the cache from there. Keep standalone LARP data separate from the co-op profile. If you used a custom save location, copy the active save tree into `profile/data/` preserving its layout.
-3. To reuse shader precompilation on a compatible setup, copy the entire saved cache into the new `cache/` beside `Play-Coop.cmd`, including `shaders/` and `pipelines/`. Avoid mixing caches. Compatibility across LARP versions is not guaranteed. If unsure or if loading fails, close the game, move the restored cache aside and let LARP rebuild it.
-4. Compare your old `coop.ini` with the new one. Transfer supported preferences into the new file, keeping new keys and defaults. Avoid duplicate keys. Leave the new launcher, binaries, manifests and remaining runtime files intact.
-5. Start `Play-Coop.cmd`, load a familiar save and check controls, device assignments and menu preferences. Keep the backup until you have verified your progress.
-
-## Mod Menu and configuration
-
-P1 controls the protagonist. Each friend controls a separate character (a **clone**) in slots P2–P4. Use **Testing** to try multiple characters with one device.
-
-Open **F8 → P1 → Device** to choose your input. Create each teammate from their own page, then choose **Device** there. If a device is reserved, change its current owner's assignment first. **Reunite team** brings teammates back to P1.
-
-**Dynamic camera** starts with the first clone and restores the original view when the last one is removed. You can override it during the session or enable it solo. Under **Weapons & pickups**, choose individual or team pickups. Use a player's **Weapon** page for a specific loadout.
-
-Create players from the menu even if your configuration mentions automatic spawning. The current plugin ignores the legacy `clones` setting.
-
-The menu saves these preferences to `runtime/shvi/coop.ini`. Close the game before editing by hand.
-
-| Menu option | Default | Effect |
-| --- | --- | --- |
-| Health Bars | `health_bars = both` | Choose `hud`, `overhead`, `both` or `off`. Tags remain when bars are off. |
-| Ammo Display | `ammo_display = on` | Show total ammo and reload status independently of health bars. |
-| Friendly Fire | `friendly_fire = off` | Enable teammate damage and co-op targeting with `on`. |
-| Infinite Ammo | `infinite_ammo = off` | Give P2–P4 unlimited reserve with normal reloads using `on`. |
-| P2-P4 Revive | `clone_revive = manual` | Choose **Revive** on the downed player's page or set `auto` for a five-second delay. |
-
-## Controls at a glance
-
-| Action | Keyboard and mouse | Xbox / PlayStation |
-| --- | --- | --- |
-| Toggle menu | F8 | RB / R1 + D-pad Left, or click both sticks |
-| Select / back | Enter / Backspace | A / B or Cross / Circle |
-| Move | W A S D | Left stick |
-| Aim / fire | Right / left mouse button | LT / RT or L2 / R2 |
-| Switch targets while aiming | Q / E | Flick right stick |
-| Enter or exit a vehicle | F | Y / Triangle |
-
-See the **[full controls guide](CONTROLS.md)** for P1 camera modes, P2–P4 mappings, driving, Testing and fallback shortcuts.
-
-## Known Issues & Limitations
-
-**Current limits**
-
-- P2–P4 have a smaller action set than the native protagonist. Police response and wanted levels have no dedicated shared co-op system. Do not expect equivalent behavior for each player.
-- Ammo Display shows the total for the equipped ammo type. A reliable magazine/reserve split is unavailable. The count stays hidden when the game cannot supply it.
-- **Story Characters** depends on story progress and may show missing textures. **Appearance borrowing** is experimental and can affect vehicle and NPC behavior. Keep the default Jason model for the most predictable experience.
-- AMD support remains experimental. Only LARP 1.2.4 is the stable baseline.
-
-**Reports under investigation**
-
-- Intermittent graphical issues have been reported, including a white strip along the bottom of the screen.
-- Reports of problems during protagonist transitions have not been reproduced consistently. No cause has been confirmed for either report.
-
-## Development Roadmap
-
-| Feature | Status |
-|---|---|
-| AMD GPU Support | Experimental |
-| Migration from LARP to Vodka | Planned |
-| Split-screen Support | Planned |
-| Online Multiplayer | Planned |
-| Expanded Character Customization | Planned |
-| Co-op Police & Wanted System | Under Research |
-| Performance & Stability Improvements | Ongoing |
-| Dedicated Co-op Launcher | Under Consideration |
-
-Plans depend on technical feasibility and community feedback. There are no promised dates.
-
-## Support and bug reports
-
-Use [GitHub Issues](https://github.com/vyksav/4PlayersCoop/issues) for technical support and bug reports. Include the mod version and track, LARP and game builds, GPU and driver, player count, device assignments, steps to reproduce, expected and actual results, and how often it happens. For transition issues, include the starting and ending protagonists and story context.
-
-Attach relevant excerpts from `profile/logs/play.log`, `runtime/shvi/shvi.log` and, if available, `crashes.log`. Remove personal paths and identifiers first.
-
-Follow [@vyksav on X](https://x.com/vyksav) for updates. Get compiled downloads and matching source from [GitHub Releases](https://github.com/vyksav/4PlayersCoop/releases).
-
-## Credits and licenses
-
-Created by [@vyksav](https://x.com/vyksav) with contributions from the community. Thanks to the LarpCity / LARP, CNF LARP, VIctory and ScriptHook VI contributors.
-
-Project code is licensed under [GPL-3.0-or-later](LICENSE). See [third-party notices and credits](THIRD_PARTY_NOTICES.md) for upstream licenses, including NativeDB attribution. See [BUILD.md](BUILD.md) for Corresponding Source and [CONTRIBUTING.md](CONTRIBUTING.md) to contribute.
-
-This independent project contains no proprietary game files and is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive.
+[GPL-3.0-or-later](LICENSE) · [Авторы и сторонние компоненты](THIRD_PARTY_NOTICES.md). Независимый проект, не связанный с Rockstar Games или Take-Two Interactive.
