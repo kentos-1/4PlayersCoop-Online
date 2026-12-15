@@ -2,7 +2,7 @@
 
 [На главную](../README.md) · [Скачать CoopEasy.exe](https://github.com/kentos-1/4PlayersCoop-Online/releases/download/v0.1.0-online-alpha.1/CoopEasy.exe) · [Диагностика](#что-проверять) · [Сборка](#сборка-из-корня-проекта)
 
-**[Все команды PowerShell подряд: установка, запуск игры, хост и гость](POWERSHELL.md)**
+**Один блок PowerShell на игрока: [создать комнату](POWERSHELL.md#хост) · [войти гостем](POWERSHELL.md#гость)**. Установка и запуск входят в каждый блок. [Подготовка и доступ к архиву](POWERSHELL.md).
 
 Если вы скачали `CoopEasy.exe`, вам нужен только быстрый запуск. Пункты меню 1–6 ниже относятся к отдельному консольному клиенту `CoopOnline.exe`, а не к окну CoopEasy.
 
