@@ -21,24 +21,25 @@ This description applies to the new `CoopEasy` build. The published `CoopEasy.ex
 
 1. Click **Settings** in the top right corner.
 2. Select the UI language: **English** or **Русский**.
-3. Select the files:
-   - **Game file:** `game_scarlett_master.exe`;
-   - **Vodka · main EXE:** `vodka.exe`, not `vodka-launcher.exe`.
+3. Select the paths:
+   - **Game folder or executable:** the folder containing `game_scarlett_master.exe` or the file itself;
+   - **Vodka · runtime executable:** `vodka.exe`, not `vodka-launcher.exe`.
 4. Click **Save**.
 
 The **Cancel** button keeps the previous paths and language. If the game is already running, paths cannot be changed: close the game first.
 
-## File selection
+## Choosing a folder or file
 
-In the file selection window you can:
+Click **Browse…** to open the picker inside the launcher. You can:
 
 - paste a path into the field and click **Open**;
 - select a drive in the list on the right;
 - go up one level with the **Up one level** button;
 - open a folder with a double click or the Enter key;
-- select a file and click **Select file**.
+- for the game, highlight a folder or open it, then click **Select folder**;
+- for Vodka, highlight `vodka.exe` and click **Select file**.
 
-Only folders and the file with the needed name are shown.
+Only folders and the required file are shown. The launcher checks the selected folder for `game_scarlett_master.exe` without searching subfolders. If the file is missing, you can correct the path in place. Press **Esc** to return to Settings without changing the path.
 
 ## Languages
 

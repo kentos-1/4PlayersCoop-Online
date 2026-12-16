@@ -1,4 +1,5 @@
 """CoopEasy's violet/pink desktop UI, using the bundled Tk toolkit."""
+from functools import partial
 import json
 from pathlib import Path
 import tkinter as tk
@@ -244,6 +245,29 @@ def build(app, values, version):
     refresh_language(app)
 
 
+def _browser_path(value, parent=None):
+    text = str(value).strip().strip('"')
+    if not text:
+        raise ValueError('Укажи путь.')
+    path = Path(text).expanduser()
+    if parent is not None:
+        path = parent / path
+    return path.resolve(strict=True)
+
+
+def _executable(value, filename, *, allow_folder=False, parent=None):
+    """Keep the saved paths as EXEs. Never search subfolders or run a file."""
+    try:
+        path = _browser_path(value, parent)
+        if allow_folder and path.is_dir():
+            path = (path / filename).resolve(strict=True)
+        if path.name.lower() == filename.lower() and path.is_file():
+            return path
+    except (FileNotFoundError, NotADirectoryError):
+        pass
+    raise ValueError(('Выбери папку с файлом ' if allow_folder else 'Выбери файл ') + filename)
+
+
 def settings_dialog(app, base, filenames, version):
     if app.busy or app.closing:
         return
@@ -268,14 +292,15 @@ def settings_dialog(app, base, filenames, version):
         refresh_language(app)
     language.bind('<<ComboboxSelected>>', switch)
     draft = [tk.StringVar(value=var.get()) for var in app.fields]
-    for title, name, var in zip(('Файл игры', 'Vodka · основной EXE'), filenames, draft):
+    fields = (('Папка или файл игры', True), ('Vodka · основной EXE', False))
+    for (title, allow_folder), name, var in zip(fields, filenames, draft):
         ttk.Label(panel, text=title, font=('Segoe UI Semibold', 11)).pack(anchor='w', pady=(0, 6))
         row = ttk.Frame(panel)
         row.pack(fill='x', pady=(0, 6))
         entry = ttk.Entry(row, textvariable=var, width=54)
         entry.pack(side='left', fill='x', expand=True, padx=(0, 8))
-        ttk.Button(row, text='Выбрать…',
-                   command=lambda v=var, n=name: file_browser(app, v, n)).pack(side='right')
+        browse = partial(file_browser, app, var, name, allow_folder=allow_folder)
+        ttk.Button(row, text='Выбрать…', command=browse).pack(side='right')
         ttk.Label(panel, text=name, style='Muted.TLabel', font=('Segoe UI', 9)).pack(
             anchor='w', pady=(0, 16))
     ttk.Label(panel, text='Кэш шейдеров и графические настройки автоматически берутся из Vodka.',
@@ -294,16 +319,20 @@ def settings_dialog(app, base, filenames, version):
     modal.on_cancel = close
 
     def save():
-        selected = [Path(var.get().strip().strip('"')).resolve() for var in draft]
         changed = [var.get() for var in draft] != [var.get() for var in app.fields]
         if changed:
-            for path, name in zip(selected, filenames):
-                if not path.is_file() or path.name.lower() != name:
-                    error.set('Выбери файл ' + name)
-                    return
-        if changed and app.proc and app.proc.poll() is None and selected != app.running_files:
-            error.set('Закрой игру перед сменой путей.')
-            return
+            try:
+                selected = [_executable(var.get(), name, allow_folder=allow)
+                            for (_, allow), name, var in zip(fields, filenames, draft)]
+            except ValueError as exc:
+                error.set(str(exc))
+                return
+            except (OSError, RuntimeError) as exc:
+                error.set('Не удалось прочитать папку: ' + str(exc))
+                return
+            if app.proc and app.proc.poll() is None and selected != app.running_files:
+                error.set('Закрой игру перед сменой путей.')
+                return
         try:
             base.mkdir(parents=True, exist_ok=True)
             if changed:
@@ -330,19 +359,26 @@ def settings_dialog(app, base, filenames, version):
     language.focus_set()
 
 
-def file_browser(app, var, filename):
+def file_browser(app, var, filename, *, allow_folder=False):
     modal = Overlay(app)
+    modal.border.place_configure(relheight=.92)
     panel = modal.panel
-    ttk.Label(panel, text='Выбрать файл', font=('Segoe UI Semibold', 20),
+    title = 'Папка игры' if allow_folder else 'Выбрать файл'
+    ttk.Label(panel, text=title, font=('Segoe UI Semibold', 20),
               foreground=PINK).pack(anchor='w')
     ttk.Label(panel, text=filename, style='Muted.TLabel').pack(anchor='w', pady=(4, 14))
     navigation = ttk.Frame(panel)
     navigation.pack(fill='x')
-    current = Path(var.get().strip().strip('"')) if var.get().strip() else Path.home()
-    if not current.is_dir():
-        current = current.parent
-    if not current.is_dir():
-        current = Path.home()
+    current = Path.home()
+    initial = var.get().strip().strip('"')
+    if initial:
+        try:
+            path = Path(initial).expanduser().absolute()
+            if path.is_file() or (path.name.lower() == filename and not path.is_dir()):
+                path = path.parent
+            current = path
+        except (OSError, RuntimeError, ValueError):
+            pass
     folder = tk.StringVar(value=str(current))
     address = ttk.Entry(navigation, textvariable=folder)
     address.pack(side='left', fill='x', expand=True, padx=(0, 8))
@@ -350,15 +386,22 @@ def file_browser(app, var, filename):
     shortcuts = ttk.Frame(panel)
     shortcuts.pack(fill='x', pady=8)
     ttk.Button(shortcuts, text='На уровень выше', command=lambda: show(current.parent)).pack(side='left')
-    drives = [f'{letter}:\\' for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' if os.path.isdir(f'{letter}:\\')]
+    # Python 3.12+ on Windows lists drives without probing disconnected shares.
+    try:
+        if hasattr(os, 'listdrives'):
+            drives = os.listdrives()
+        else:
+            drives = [f'{letter}:\\' for letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+                      if os.name == 'nt' and os.path.isdir(f'{letter}:\\')]
+    except OSError:
+        drives = []
     drive = ttk.Combobox(shortcuts, values=drives, state='readonly', width=8)
     drive.pack(side='right')
-    if current.anchor in drives:
-        drive.set(current.anchor)
     drive.bind('<<ComboboxSelected>>', lambda _: show(drive.get()))
-    ttk.Label(panel, text='Вставь путь к папке или выбери диск.', style='Muted.TLabel').pack(anchor='w')
+    hint = ('Выдели папку или подтверди текущую. Двойной щелчок открывает папку.'
+            if allow_folder else 'Вставь путь к папке или выбери диск.')
+    ttk.Label(panel, text=hint, style='Muted.TLabel', wraplength=590).pack(anchor='w')
     listing = ttk.Frame(panel)
-    listing.pack(fill='both', expand=True, pady=(8, 0))
     tree = ttk.Treeview(listing, columns=('kind',), show='tree headings', height=10, selectmode='browse')
     tree.heading('#0', text=app.tr('Имя'))
     tree.heading('kind', text=app.tr('Тип'))
@@ -371,47 +414,91 @@ def file_browser(app, var, filename):
     error = LocalizedVar(app)
     message = ttk.Label(panel, textvariable=error, foreground=PINK, wraplength=590)
     message.localized_var = error
-    message.pack(anchor='w', pady=10)
     items = {}
+    unreadable = None
 
-    def show(value):
-        nonlocal current
+    def accept(value):
         try:
-            path = Path(str(value).strip().strip('"')).expanduser().resolve()
-            if path.is_file():
-                if path.name.lower() == filename:
-                    var.set(str(path))
-                    modal.close()
-                    return
-                path = path.parent
-            entries = sorted((p for p in path.iterdir() if p.is_dir() or p.name.lower() == filename),
-                             key=lambda p: (not p.is_dir(), p.name.lower()))
-        except (OSError, ValueError) as exc:
+            path = _executable(value, filename, allow_folder=allow_folder, parent=current)
+        except ValueError as exc:
+            error.set(str(exc))
+            return
+        except (OSError, RuntimeError) as exc:
             error.set('Не удалось прочитать папку: ' + str(exc))
             return
-        current = path
-        folder.set(str(path))
+        var.set(str(path))
+        modal.close()
+
+    def show(value):
+        nonlocal current, unreadable
+        # A failed navigation must not leave the previous listing selectable.
         tree.delete(*tree.get_children())
         items.clear()
-        for entry in entries:
+        folder.set(str(value))
+        try:
+            path = _browser_path(value, current)
+            if path.is_file():
+                accept(path)
+                return
+            entries = []
+            for entry in path.iterdir():
+                try:
+                    is_dir = entry.is_dir()
+                    if is_dir or (entry.name.lower() == filename.lower() and entry.is_file()):
+                        entries.append((entry, is_dir))
+                except OSError:
+                    continue  # An unreadable child must not hide its siblings.
+        except (OSError, RuntimeError, ValueError) as exc:
+            unreadable = str(value)
+            error.set('Не удалось прочитать папку: ' + str(exc))
+            return
+        unreadable = None
+        current = path
+        folder.set(str(path))
+        drive.set(path.anchor if path.anchor in drives else '')
+        for entry, is_dir in sorted(entries, key=lambda pair: (not pair[1], pair[0].name.lower())):
             item = tree.insert('', 'end', text=entry.name,
-                               values=(app.tr('Папка' if entry.is_dir() else 'Файл'),))
+                               values=(app.tr('Папка' if is_dir else 'Файл'),))
             items[item] = entry
         error.set('' if entries else 'Нет подходящих файлов в этой папке.')
+
+    def confirm_folder():
+        if folder.get() == unreadable:
+            show(folder.get())  # Retry failed navigation before allowing confirmation.
+            return
+        selected = tree.selection()
+        # A pasted path takes precedence over an old tree selection.
+        if selected and folder.get() == str(current):
+            accept(items[selected[0]])
+        else:
+            accept(folder.get())
 
     def choose(_=None):
         selected = tree.selection()
         if selected:
             show(items[selected[0]])
+        elif allow_folder:
+            confirm_folder()
         else:
             error.set('Выбери файл ' + filename)
         return 'break'
-    tree.bind('<Double-1>', choose)
+
+    def open_row(event):
+        row = tree.identify_row(event.y)
+        if row in items:
+            show(items[row])
+        return 'break'
+
+    tree.bind('<Double-1>', open_row)
     tree.bind('<Return>', choose)
     address.bind('<Return>', lambda _: (show(folder.get()), 'break')[1])
+    # Reserve room for the controls first; let the listing shrink on high DPI.
     actions = ttk.Frame(panel)
-    actions.pack(fill='x')
-    ttk.Button(actions, text='Выбрать файл', style='Pink.TButton', command=choose).pack(side='right')
+    actions.pack(side='bottom', fill='x')
+    message.pack(side='bottom', anchor='w', pady=10)
+    listing.pack(fill='both', expand=True, pady=(8, 0))
+    ttk.Button(actions, text='Выбрать папку' if allow_folder else 'Выбрать файл',
+               style='Pink.TButton', command=confirm_folder if allow_folder else choose).pack(side='right')
     ttk.Button(actions, text='Отмена', command=modal.close).pack(side='right', padx=(0, 8))
     show(current)
     refresh_language(app)

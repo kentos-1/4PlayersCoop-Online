@@ -24,7 +24,12 @@ TEXT = {
     'ALPHA  •  Синхронизация пешком   /   Приглашения через Cloudflare': 'ALPHA  •  On-foot sync   /   Invitations via Cloudflare',
     'Оставь лаунчер открытым во время игры. Отправляй ссылку только друзьям.': 'Keep the launcher open while playing. Share your link only with friends.',
     'Всё готово к запуску': 'Make yourself at home',
-    'Файл игры': 'Game executable',
+    'Папка или файл игры': 'Game folder or executable',
+    'Папка игры': 'Game folder',
+    'Выбрать папку': 'Select folder',
+    'Укажи путь.': 'Enter a path.',
+    'Выдели папку или подтверди текущую. Двойной щелчок открывает папку.':
+        'Select a folder or use the current one. Double-click to open a folder.',
     'Vodka · основной EXE': 'Vodka · runtime executable',
     'Выбрать…': 'Browse…',
     'Кэш шейдеров и графические настройки автоматически берутся из Vodka.': 'Shader cache and graphics settings are imported from Vodka automatically.',
@@ -120,6 +125,7 @@ TEXT = {
 PREFIXES = {
     'Отдельный кооп-профиль · Vodka ': 'Separate co-op profile · Vodka ',
     'Выбери файл ': 'Select the file ',
+    'Выбери папку с файлом ': 'Select a folder containing ',
     'Открой настройки и укажи ': 'Open Settings and select ',
     'Не удалось сохранить настройки: ': 'Could not save settings: ',
     'Не удалось прочитать папку: ': 'Could not read folder: ',
