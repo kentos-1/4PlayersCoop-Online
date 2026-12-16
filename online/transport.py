@@ -20,7 +20,8 @@ OPTIONS = dict(compression=None, max_size=1024, max_queue=8, write_limit=4096,
                open_timeout=8, close_timeout=1, ping_interval=5, ping_timeout=5)
 ERRORS = {4000: "Invalid frame", 4001: "Protocol version mismatch",
           4002: "Room not found", 4003: "Room full", 4004: "Host disconnected",
-          4005: "Peer timed out", 4006: "Relay busy", 4007: "Too many updates"}
+          4005: "Peer timed out", 4006: "Relay busy", 4007: "Too many updates",
+          4008: "У хоста нет снимка сохранения. Нужна новая версия CoopEasy."}
 
 
 def endpoint(url):

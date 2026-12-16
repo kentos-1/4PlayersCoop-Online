@@ -17,7 +17,7 @@ try {
     } finally { $archive.Dispose() }
     Copy-Item probe/build/vise/LICENSE "$rt/VISE-LICENSE.txt"
     Copy-Item probe/build/net/Release/coop_online.asi "$rt/plugins/"
-    & $Python -W error -m unittest discover -s online
+    & $Python -X utf8 -W error -m unittest discover -s online
     if ($LASTEXITCODE) {throw 'Tests failed'}
     & $Python -m PyInstaller --onefile --windowed --name CoopEasy --collect-all websockets --log-level WARN `
         --distpath $dest --workpath "$dest/tmp" --specpath $dest --add-data "${pwd}/${rt}:runtime" online/easy.py

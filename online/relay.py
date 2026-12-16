@@ -9,6 +9,7 @@ from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
 from transport import ERRORS, FRESH, INVITE, OPTIONS, VERSION, pose, poses, receive, send
+import saves
 
 
 class Room:
@@ -54,9 +55,11 @@ async def close(ws, code):
 
 
 class Relay:
-    def __init__(self, limit=128):
+    def __init__(self, limit=128, save_bundle=None):
         self.rooms = {}
         self.limit = limit
+        self.save_bundle = save_bundle
+        self.downloads = 0
 
     async def __call__(self, ws):
         slot = None
@@ -64,6 +67,21 @@ class Relay:
             version, code = await receive(ws)
             if version != VERSION:
                 return await close(ws, 4001)
+            if ws.request.path == '/save':
+                if not isinstance(code, str) or not INVITE.fullmatch(code):
+                    return await close(ws, 4000)
+                if code not in self.rooms:
+                    return await close(ws, 4002)
+                if self.save_bundle is None:
+                    return await close(ws, 4008)
+                if self.downloads >= 3:
+                    return await close(ws, 4006)
+                self.downloads += 1
+                try:
+                    await saves.serve(ws, self.save_bundle)
+                finally:
+                    self.downloads -= 1
+                return
             if code is None:
                 if len(self.rooms) >= self.limit:
                     return await close(ws, 4006)
@@ -109,8 +127,8 @@ class Relay:
                 room.assign(slot, None)
 
 
-def listen(port=8765, limit=128):
-    return serve(Relay(limit), "127.0.0.1", port, origins=[None], **OPTIONS)
+def listen(port=8765, limit=128, save_bundle=None):
+    return serve(Relay(limit, save_bundle), "127.0.0.1", port, origins=[None], **OPTIONS)
 
 
 async def main(port):

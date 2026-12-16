@@ -93,11 +93,11 @@ class Game:
             print(f'Вы P{slot+1}: {state}. Передают позицию: {names(mask)}. Рядом: {names(summary[2])}.', flush=True)
 
 
-async def quick_host(game, prefix='', *, executable=None, on_link=None):
+async def quick_host(game, prefix='', *, executable=None, on_link=None, save_bundle=None):
     executable = executable or shutil.which('cloudflared.exe')
     if not executable:
         raise RuntimeError('Нужен cloudflared: winget install --id Cloudflare.cloudflared -e')
-    async with relay.listen(0, limit=1) as server:
+    async with relay.listen(0, limit=1, save_bundle=save_bundle) as server:
         port = server.sockets[0].getsockname()[1]
         code = asyncio.get_running_loop().create_future()
 

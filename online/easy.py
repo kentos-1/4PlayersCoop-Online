@@ -13,17 +13,22 @@ import sys
 import tempfile
 import threading
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
 from urllib.request import urlopen
 
 import client
+import i18n
 import transport
+import vodka_settings
+import saves
+import uuid
+import launcher_ui
 
 LOCAL = Path(os.environ['LOCALAPPDATA'])
 BASE = LOCAL / '4PlayersCoop' / 'Easy'
 ASSETS = Path(__file__).parent / 'runtime'
 GAME = 'game_scarlett_master.exe'
 VODKA = 'vodka.exe'
+VODKA_VERSION = '0.7.2'
 CF_HASH = 'd0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba'
 CF_URL = 'https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-windows-amd64.exe'
 
@@ -62,8 +67,27 @@ def paths():
             return saved
     except (OSError, ValueError):
         pass
-    choices = [desktop / 'americas' / GAME, *sorted(desktop.glob('vodka*/vodka.exe')), LOCAL / 'VODKA' / VODKA]
+    choices = [desktop / 'americas' / GAME, desktop / 'vodka-0.7.2' / VODKA,
+               *sorted(desktop.glob('vodka*/vodka.exe')), LOCAL / 'VODKA' / VODKA]
     return [next((str(p) for p in choices if p.name.lower() == n and p.is_file()), '') for n in (GAME, VODKA)]
+
+
+def check_vodka(vodka):
+    result = subprocess.run([str(vodka), '--version'], cwd=vodka.parent,
+                            capture_output=True, timeout=10,
+                            creationflags=subprocess.CREATE_NO_WINDOW)
+    output = (result.stdout + result.stderr).decode('utf-8', errors='replace')
+    output = re.sub(r'\x1b\[[0-9;]*m', '', output)
+    match = re.search(r'(?im)^\s*vodka\s+(\d+\.\d+\.\d+)\s*$', output)
+    if result.returncode or not match:
+        raise ValueError('Не удалось определить версию Vodka. Выбери vodka.exe из версии ' + VODKA_VERSION)
+    if match[1] != VODKA_VERSION:
+        raise ValueError(f'Выбрана Vodka {match[1]}. Нужна {VODKA_VERSION}: укажи её vodka.exe.')
+
+
+def cache_path(vodka):
+    """Use the selected installation's launcher cache, including custom paths."""
+    return vodka_settings.directory(vodka, vodka_settings.load(vodka), 'cache', LOCAL)
 
 
 def prepare(vodka, assets, base):
@@ -82,23 +106,22 @@ def prepare(vodka, assets, base):
                 elif item.is_file():
                     shutil.copy2(item, stage / name)
             stage.rename(run)
-    data = base / 'data'
-    if not data.exists() and (src / 'data').is_dir():
-        with tempfile.TemporaryDirectory(dir=base) as tmp:
-            copy = Path(tmp) / 'data'
-            shutil.copytree(src / 'data', copy)
-            copy.rename(data)
-    data.mkdir(exist_ok=True)
-    (base / 'cache').mkdir(exist_ok=True)
     return run
 
 
-def launch(run, game, base):
-    env = dict(os.environ, LARP_GAME_DIR=str(game.parent), LARP_CACHE_DIR=str(base / 'cache'),
-               LARP_DATA_DIR=str(base / 'data'), PYINSTALLER_RESET_ENVIRONMENT='1')
+def launch(run, game, base, cache, vodka=None, data=None):
+    vodka = vodka or run / VODKA
+    data = data or base / 'data'
+    config = vodka_settings.load(vodka)
+    source_data = vodka_settings.directory(vodka, config, 'data', LOCAL)
+    vodka_settings.sync_settings(source_data, data)
+    cache.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ, LARP_GAME_DIR=str(game.parent), LARP_CACHE_DIR=str(cache),
+               LARP_DATA_DIR=str(data), PYINSTALLER_RESET_ENVIRONMENT='1')
+    options = vodka_settings.apply(vodka, game, config, source_data, env)
     with (base / 'vodka.log').open('wb') as log:
-        return subprocess.Popen([str(run / VODKA), 'run', '--execute', '--console', 'series-s',
-                                 '--unimplemented', 'zero', str(game)], cwd=run, env=env,
+        return subprocess.Popen([str(run / VODKA), 'run', str(game), '--execute',
+                                 '--unimplemented', 'zero', *options], cwd=run, env=env,
                                 stdout=log, stderr=log, creationflags=subprocess.CREATE_NO_WINDOW)
 
 
@@ -106,59 +129,22 @@ class App:
     def __init__(self, root):
         self.root = root
         self.proc = None
+        self.running_role = None
+        self.room_bundle = None
+        self.running_files = None
+        self.language = i18n.load_language(BASE)
         self.events = queue.SimpleQueue()
         self.stop = threading.Event()
         self.busy = self.closing = False
-        root.title('4Players Coop  •  Экспериментальная версия')
-        root.resizable(False, False)
         root.protocol('WM_DELETE_WINDOW', self.close)
-        panel = ttk.Frame(root, padding=22)
-        panel.pack()
-        ttk.Label(panel, text='4Players Coop', font=('Segoe UI', 20, 'bold')).pack(anchor='w')
-        ttk.Label(panel, text='Закрой обычную игру. Мы запустим отдельную Vodka и установим мод в копию.').pack(anchor='w', pady=(3, 14))
-        self.fields = []
-        self.controls = []
-        for title, filename, value in zip(('Игра', 'Vodka'), (GAME, VODKA), paths()):
-            row = ttk.Frame(panel)
-            row.pack(fill='x', pady=3)
-            ttk.Label(row, text=title, width=8).pack(side='left')
-            var = tk.StringVar(value=value)
-            self.fields.append(var)
-            entry = ttk.Entry(row, textvariable=var, width=55)
-            entry.pack(side='left', expand=True, fill='x', padx=6)
-            pick = ttk.Button(row, text='Выбрать…', command=lambda v=var, n=filename: self.browse(v, n))
-            pick.pack(side='right')
-            self.controls.extend((entry, pick))
-        ttk.Label(panel, text='Приглашение • гостю — вставить ссылку, хосту — оставить пустым').pack(anchor='w', pady=(18, 4))
-        self.link = tk.StringVar()
-        row = ttk.Frame(panel)
-        row.pack(fill='x')
-        self.entry = ttk.Entry(row, textvariable=self.link)
-        self.entry.pack(side='left', fill='x', expand=True)
-        paste = ttk.Button(row, text='Вставить', command=self.paste)
-        paste.pack(side='left', padx=5)
-        self.copy = ttk.Button(row, text='Скопировать', command=self.copy_link, state='disabled')
-        self.copy.pack(side='left')
-        row = ttk.Frame(panel)
-        row.pack(fill='x', pady=14)
-        for text, host in [('Создать комнату', True), ('Подключиться', False)]:
-            btn = ttk.Button(row, text=text, command=lambda h=host: self.start(h))
-            btn.pack(side='left', expand=True, fill='x', padx=(0, 5), ipady=6)
-            self.controls.append(btn)
-        self.controls.extend((self.entry, paste))
-        self.leave = ttk.Button(row, text='Отключиться', command=self.stop.set, state='disabled')
-        self.leave.pack(side='left', ipady=6)
-        self.status = tk.StringVar(value='При первом запуске копируются сохранения из папки data, если она есть.')
-        self.state = tk.StringVar()
-        for var in (self.status, self.state):
-            ttk.Label(panel, textvariable=var, wraplength=510).pack(anchor='w', pady=2)
-        ttk.Label(panel, text='Хост: загрузка cloudflared с GitHub и временная комната через Cloudflare.\nНе публикуй ссылку. В игре выйди пешком на улицу и оставь это окно открытым.', foreground='#545454').pack(anchor='w', pady=(12,0))
+        launcher_ui.build(self, paths(), VODKA_VERSION)
         root.after(100, self.drain)
 
-    def browse(self, var, name):
-        path = filedialog.askopenfilename(title='Выбери ' + name, filetypes=[(name, name)])
-        if path:
-            var.set(path)
+    def tr(self, text):
+        return i18n.translate(text, self.language)
+
+    def show_settings(self):
+        launcher_ui.settings_dialog(self, BASE, (GAME, VODKA), VODKA_VERSION)
 
     def paste(self):
         try:
@@ -172,19 +158,32 @@ class App:
         self.status.set('Ссылка скопирована. Отправь её друзьям лично.')
 
     def start(self, host):
+        if self.busy or self.closing:
+            return
         files = [Path(v.get().strip().strip('"')).resolve() for v in self.fields]
         for path, name in zip(files, (GAME, VODKA)):
             if path.name.lower() != name or not path.is_file():
-                self.status.set('Нажми «Выбрать» и укажи ' + name)
+                self.status.set('Открой настройки и укажи ' + name)
+                self.show_settings()
                 return
         try:
-            join = None if host else invitation(self.link.get())
+            join = invitation(self.link.get()) if host is False else None
         except ValueError as exc:
             self.status.set(str(exc))
             return
         if self.proc and self.proc.poll() is None and files != self.running_files:
             self.status.set('Для смены путей сначала закрой запущенную игру.')
             return
+        if host is None and self.proc and self.proc.poll() is None:
+            self.status.set('Игра уже запущена. Создай комнату или подключись по приглашению.')
+            return
+        if self.proc and self.proc.poll() is None:
+            if host is False and self.running_role != 'guest':
+                self.status.set('Для загрузки сохранения хоста закрой игру, затем нажми «Подключиться».')
+                return
+            if host is True and self.running_role == 'guest':
+                self.status.set('Закрой гостевую игру перед созданием своей комнаты.')
+                return
         if host:
             self.link.set('')
         self.state.set('')
@@ -193,25 +192,54 @@ class App:
         for c in self.controls:
             c.configure(state='disabled')
         self.leave.configure(state='normal')
-        threading.Thread(target=self.worker, args=(files, join)).start()
+        threading.Thread(target=self.worker, args=(files, join, host is None)).start()
 
-    def worker(self, files, join):
+    def worker(self, files, join, launch_only=False):
         try:
+            if not self.proc or self.proc.poll() is not None:
+                self.events.put(('status', 'Проверка Vodka ' + VODKA_VERSION + '…'))
+                check_vodka(files[1])
             with client.Game() as game:
                 BASE.mkdir(parents=True, exist_ok=True)
                 (BASE / 'paths.json').write_text(json.dumps(list(map(str, files))), 'utf-8')
                 self.events.put(('status', 'Подготовка отдельной копии Vodka…'))
                 run = prepare(files[1], ASSETS, BASE)
+                running = self.proc and self.proc.poll() is None
+                if join:
+                    self.events.put(('status', 'Получение сохранений хоста…'))
+                    bundle = asyncio.run(self.download_save(join))
+                    if self.stop.is_set():
+                        return
+                    if running:
+                        if saves.digest(bundle) != saves.digest(self.room_bundle):
+                            raise ValueError('У комнаты другое сохранение. Закрой игру и подключись снова.')
+                    else:
+                        data = BASE / 'guest-profiles' / uuid.uuid4().hex / 'data'
+                        saves.install(bundle, data)
+                elif not running:
+                    config = vodka_settings.load(files[1])
+                    source = vodka_settings.directory(files[1], config, 'data', LOCAL)
+                    data = saves.host_profile(source, BASE)
+                    bundle = saves.snapshot(data)
                 exe = None
-                if not join and not self.stop.is_set():
+                if not launch_only and not join and not self.stop.is_set():
                     self.events.put(('status', 'Подготовка Cloudflare для хоста…'))
                     exe = cloudflare(BASE)
                 if self.stop.is_set():
                     return
-                if not self.proc or self.proc.poll() is not None:
-                    self.proc = launch(run, files[0], BASE)
+                if not running:
+                    cache = cache_path(files[1])
+                    self.events.put(('state', 'Кэш Vodka: ' + str(cache)))
+                    self.proc = launch(run, files[0], BASE, cache, files[1], data)
                     self.running_files = files
+                    self.running_role = 'guest' if join else 'host'
+                    self.room_bundle = bundle
+                if launch_only:
+                    self.events.put(('status', 'Игра запущена в профиле хоста. Загрузи мир и создай комнату.'))
+                    return
                 asyncio.run(self.connect(game, join, exe))
+        except InterruptedError:
+            self.events.put(('status', 'Загрузка сохранения отменена.'))
         except Exception as exc:
             self.events.put(('status', 'Ошибка: ' + (str(exc) or type(exc).__name__)))
         else:
@@ -219,13 +247,29 @@ class App:
         finally:
             self.events.put(('done', None))
 
+    async def download_save(self, join):
+        task = asyncio.create_task(saves.download(
+            *join, progress=lambda done, total: self.events.put(
+                ('status', f'Сохранение хоста: {done * 100 // total}%'))))
+        try:
+            while not task.done():
+                if self.stop.is_set():
+                    raise InterruptedError()
+                await asyncio.wait({task}, timeout=.1)
+            return await task
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
     async def connect(self, game, join, exe):
         self.events.put(('status', 'Подключение…' if join else 'Создание комнаты…'))
         if join:
             coro = transport.run(*join, game.sample, game.publish,
                                  lambda _: self.events.put(('status', 'Подключено. Вернись в игру.')))
         else:
-            coro = client.quick_host(game, executable=str(exe), on_link=lambda s: self.events.put(('link', s)))
+            coro = client.quick_host(game, executable=str(exe),
+                                     on_link=lambda s: self.events.put(('link', s)),
+                                     save_bundle=self.room_bundle)
         task = asyncio.create_task(coro)
         previous = None
         try:
@@ -266,8 +310,14 @@ class App:
             self.root.after(100, self.drain)
 
     def close(self):
-        if self.proc and self.proc.poll() is None and not messagebox.askyesno('Выйти?', 'Связь закроется, игра останется открыта. Для повторного подключения без перезапуска игры используй «Отключиться». Выйти?'):
+        if self.closing:
             return
+        if self.proc and self.proc.poll() is None:
+            launcher_ui.confirm_exit(self, self.finish)
+        else:
+            self.finish()
+
+    def finish(self):
         self.closing = True
         self.stop.set()
         self.status.set('Завершаю работу…')
