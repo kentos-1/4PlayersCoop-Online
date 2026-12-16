@@ -1,6 +1,6 @@
 # Настройки Vodka
 
-[На главную](Home.md) · [Установка](Installation.md) · [Сохранения и профили](Saves-and-Profiles.md)
+[English](en/Vodka-Settings.md) · [На главную](Home.md) · [Установка](Installation.md) · [Сохранения и профили](Saves-and-Profiles.md)
 
 ## Проверка версии
 

@@ -1,6 +1,6 @@
 # Ограничения
 
-[На главную](Home.md) · [Как играть](Gameplay.md) · [Решение проблем](Troubleshooting.md)
+[English](en/Limitations.md) · [На главную](Home.md) · [Как играть](Gameplay.md) · [Решение проблем](Troubleshooting.md)
 
 ## Что синхронизируется
 

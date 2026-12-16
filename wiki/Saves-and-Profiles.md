@@ -1,6 +1,6 @@
 # Сохранения и профили
 
-[На главную](Home.md) · [Настройки Vodka](Vodka-Settings.md) · [Ограничения](Limitations.md)
+[English](en/Saves-and-Profiles.md) · [На главную](Home.md) · [Настройки Vodka](Vodka-Settings.md) · [Ограничения](Limitations.md)
 
 Новая сборка `CoopEasy` хранит сохранения хоста и гостей в отдельных профилях. Сохранения обычной Vodka и предыдущих сеансов не перезаписываются.
 

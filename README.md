@@ -2,7 +2,7 @@
 
 **GTA VI · Windows x64 · Alpha 1**
 
-[Вики](wiki/Home.md) · [Быстрый старт](wiki/Quick-Start.md) · [Скачать CoopEasy.exe](https://github.com/kentos-1/4PlayersCoop-Online/releases/download/v0.1.0-online-alpha.1/CoopEasy.exe) · [Релиз](https://github.com/kentos-1/4PlayersCoop-Online/releases/tag/v0.1.0-online-alpha.1) · [Подробная инструкция](online/README.md)
+[English](README.en.md) · [Вики](wiki/Home.md) · [Быстрый старт](wiki/Quick-Start.md) · [Скачать CoopEasy.exe](https://github.com/kentos-1/4PlayersCoop-Online/releases/download/v0.1.0-online-alpha.1/CoopEasy.exe) · [Релиз](https://github.com/kentos-1/4PlayersCoop-Online/releases/tag/v0.1.0-online-alpha.1) · [Подробная инструкция](online/README.md)
 
 Один игрок создаёт комнату и отправляет ссылку ещё троим. Каждый запускает GTA VI на своём ПК, управляет своим персонажем и свободно поворачивает камеру. Транслировать экран, настраивать VPN или открывать порты на роутере не нужно.
 

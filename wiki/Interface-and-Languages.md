@@ -1,6 +1,6 @@
 # Интерфейс и языки
 
-[На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
+[English](en/Interface-and-Languages.md) · [На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
 
 Описание относится к новой сборке `CoopEasy`. В опубликованном `CoopEasy.exe` Alpha 1 старый интерфейс без выбора языка и без кнопки **Запустить игру**.
 

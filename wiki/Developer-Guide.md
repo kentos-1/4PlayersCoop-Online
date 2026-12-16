@@ -1,6 +1,6 @@
 # Для разработчиков
 
-[На главную](Home.md) · [Свой ретранслятор](Relay.md) · [online/README.md](../online/README.md)
+[English](en/Developer-Guide.md) · [На главную](Home.md) · [Свой ретранслятор](Relay.md) · [online/README.md](../online/README.md)
 
 ## Структура проекта
 

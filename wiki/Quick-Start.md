@@ -1,6 +1,6 @@
 # Быстрый старт
 
-[На главную](Home.md) · [Установка](Installation.md) · [Как играть](Gameplay.md)
+[English](en/Quick-Start.md) · [На главную](Home.md) · [Установка](Installation.md) · [Как играть](Gameplay.md)
 
 ## Что нужно на каждом ПК
 

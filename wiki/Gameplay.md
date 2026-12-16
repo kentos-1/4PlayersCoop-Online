@@ -1,6 +1,6 @@
 # Как играть
 
-[На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
+[English](en/Gameplay.md) · [На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
 
 ## Подготовка в игре
 

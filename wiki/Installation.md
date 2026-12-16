@@ -1,6 +1,6 @@
 # Установка
 
-[На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
+[English](en/Installation.md) · [На главную](Home.md) · [Быстрый старт](Quick-Start.md) · [Решение проблем](Troubleshooting.md)
 
 ## Что устанавливается
 

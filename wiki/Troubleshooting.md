@@ -1,6 +1,6 @@
 # Решение проблем
 
-[На главную](Home.md) · [Как играть](Gameplay.md) · [Ограничения](Limitations.md)
+[English](en/Troubleshooting.md) · [На главную](Home.md) · [Как играть](Gameplay.md) · [Ограничения](Limitations.md)
 
 ## Частые проблемы
 

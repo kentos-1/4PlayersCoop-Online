@@ -1,6 +1,6 @@
 # Свой ретранслятор
 
-[На главную](Home.md) · [Для разработчиков](Developer-Guide.md) · [online/RELAY.md](../online/RELAY.md)
+[English](en/Relay.md) · [На главную](Home.md) · [Для разработчиков](Developer-Guide.md) · [online/RELAY.md](../online/RELAY.md)
 
 Это вариант с собственным сервером. Для быстрой комнаты через Cloudflare отдельный сервер не нужен. Все четыре ПК подключаются к одному адресу `wss://`. Порты у игроков открывать не нужно.
 
