@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug or crash in the 4 Players Co-op Mod
+about: Report a bug or crash in 4PlayersCoop Online
 title: "[Bug]: "
 labels: bug
 ---
@@ -9,7 +9,7 @@ labels: bug
 A clear and concise description of what happened.
 
 ## Steps to Reproduce
-1. Launch the game with `Play-Coop.cmd`
+1. Launch CoopEasy or CoopOnline
 2. ...
 3. ...
 
@@ -17,11 +17,13 @@ A clear and concise description of what happened.
 What you expected to happen instead.
 
 ## Setup Details
-- **Launcher / Host:** (e.g., `larp-coop.exe` full release / plugin-only)
-- **Number of active clones:** (1 / 2 / 3)
-- **Devices used:** (e.g., PS4 controller + Xbox controller + Keyboard)
-- **Using Parsec / remote play?** (Yes / No)
-- **Using Beta NPC / Story Character skins?** (Yes / No)
+- **Client:** CoopEasy / CoopOnline / built from source
+- **Role:** Host / Guest
+- **Game version:** GTA VI 1.0.2.1
+- **Vodka version:** 0.7.2
+- **VISE version:** 0.6.0
+- **Number of players:** 1 / 2 / 3 / 4
+- **Network:** Cloudflare quick room / custom relay
 
 ## Logs
-Please attach `shvi.log` (and `crashes.log` if the game crashed).
+Please attach `vodka.log` and `vise.log` from `%LOCALAPPDATA%\4PlayersCoop\Easy` (or `ConsoleAlpha1\runner` for CoopOnline). Do not attach your invitation link.

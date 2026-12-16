@@ -89,8 +89,7 @@ Invoke-WebRequest 'https://github.com/letilav0/VISE/releases/download/v0.6.0/VIS
 - [Для разработчиков](wiki/Developer-Guide.md) — сборка и тесты.
 - [Свой ретранслятор](wiki/Relay.md) — сервер на Linux.
 - [Подробная инструкция CoopEasy](online/README.md) — ручная установка и проверки.
-- [Сборка базового проекта](BUILD.md) — оригинальный режим общей камеры.
 
-Online основан на [4PlayersCoop от vyksav](https://github.com/vyksav/4PlayersCoop). Для оригинального режима на одном экране есть [отдельное руководство](SHARED-SCREEN.md). Его установка для Online не нужна.
+Online основан на [4PlayersCoop от vyksav](https://github.com/vyksav/4PlayersCoop). Локальный режим общей камеры в этот репозиторий не входит.
 
 [GPL-3.0-or-later](LICENSE) · [Авторы и сторонние компоненты](THIRD_PARTY_NOTICES.md). Независимый проект, не связанный с Rockstar Games или Take-Two Interactive.

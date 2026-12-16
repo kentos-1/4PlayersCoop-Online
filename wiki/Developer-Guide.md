@@ -16,8 +16,7 @@
 | `online/transport.py` | Протокол WebSocket |
 | `online/vise_plugin.cpp` | Плагин `coop_online.asi` |
 | `online/test_*.py` | Тесты Python |
-| `probe/` | Сборка C++ и базовый проект |
-| `scripts/` | Сборка и упаковка базового проекта |
+| `probe/` | Мост `coop_online.cpp` и `coop_online.h` между плагином и клиентом |
 
 ## Требования для сборки
 
@@ -98,6 +97,6 @@ Invoke-WebRequest 'https://github.com/letilav0/VISE/releases/download/v0.6.0/VIS
 
 Или через `Play-Online.cmd` с зависимостями в системном Python.
 
-## Базовый проект
+## Исходный проект
 
-Сборка оригинального режима общей камеры описана в [BUILD.md](../BUILD.md). Для Online она не нужна.
+Онлайн-версия основана на [4PlayersCoop от vyksav](https://github.com/vyksav/4PlayersCoop). Локальный режим общей камеры в этот репозиторий не входит.
