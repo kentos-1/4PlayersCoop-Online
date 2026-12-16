@@ -16,6 +16,7 @@ import tkinter as tk
 from urllib.request import urlopen
 
 import client
+import deps
 import i18n
 import transport
 import vodka_settings
@@ -29,8 +30,6 @@ ASSETS = Path(__file__).parent / 'runtime'
 GAME = 'game_scarlett_master.exe'
 VODKA = 'vodka.exe'
 VODKA_VERSION = '0.7.2'
-CF_HASH = 'd0e5ea55d46d0d28e5b55029f5a960b08751594634eb75e43652aeeb0082bcba'
-CF_URL = 'https://github.com/cloudflare/cloudflared/releases/download/2026.12.0/cloudflared-windows-amd64.exe'
 
 
 def digest(path):
@@ -38,18 +37,12 @@ def digest(path):
         return hashlib.file_digest(f, 'sha256').hexdigest()
 
 
-def cloudflare(base):
-    exe = base / 'cloudflared-2026.12.0.exe'
-    if exe.is_file() and digest(exe) == CF_HASH:
-        return exe
-    with tempfile.TemporaryDirectory(dir=base) as tmp:
-        part = Path(tmp) / 'download'
-        with urlopen(CF_URL, timeout=25) as response, part.open('wb') as out:
-            shutil.copyfileobj(response, out)
-        if digest(part) != CF_HASH:
-            raise ValueError('Не совпала контрольная сумма cloudflared. Запуск отменён.')
-        part.replace(exe)
-    return exe
+def cloudflare(base, progress=None):
+    return deps.cloudflare(base, opener=urlopen, progress=progress)
+
+
+def ensure_assets(base, assets, progress=None):
+    return deps.ensure_assets(base, assets, opener=urlopen, progress=progress)
 
 
 def invitation(text):
@@ -201,9 +194,10 @@ class App:
                 check_vodka(files[1])
             with client.Game() as game:
                 BASE.mkdir(parents=True, exist_ok=True)
+                assets = ensure_assets(BASE, ASSETS, progress=lambda text: self.events.put(('status', text)))
                 (BASE / 'paths.json').write_text(json.dumps(list(map(str, files))), 'utf-8')
                 self.events.put(('status', 'Подготовка отдельной копии Vodka…'))
-                run = prepare(files[1], ASSETS, BASE)
+                run = prepare(files[1], assets, BASE)
                 running = self.proc and self.proc.poll() is None
                 if join:
                     self.events.put(('status', 'Получение сохранений хоста…'))
@@ -224,7 +218,7 @@ class App:
                 exe = None
                 if not launch_only and not join and not self.stop.is_set():
                     self.events.put(('status', 'Подготовка Cloudflare для хоста…'))
-                    exe = cloudflare(BASE)
+                    exe = cloudflare(BASE, progress=lambda text: self.events.put(('status', text)))
                 if self.stop.is_set():
                     return
                 if not running:
@@ -330,7 +324,7 @@ if __name__ == '__main__':
     app = App(root)
     if '--check-ui' in sys.argv:
         root.update()
-        ok = all((ASSETS / f).is_file() for f in ('vise_core.dll', 'xinput1_4.dll', 'plugins/coop_online.asi', 'profiles/1.0.2.1.json'))
+        ok = deps.assets_ready(ASSETS)
         root.destroy()
         sys.exit(0 if ok else 1)
     root.mainloop()

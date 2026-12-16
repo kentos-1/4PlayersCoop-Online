@@ -5,12 +5,15 @@ import ctypes as ct
 from ctypes import wintypes as wt
 from contextlib import contextmanager, ExitStack
 import mmap
+import os
+from pathlib import Path
 import re
 import secrets
 import shutil
 import struct
 import sys
 
+import deps
 import relay
 import smoke
 import transport
@@ -96,7 +99,9 @@ class Game:
 async def quick_host(game, prefix='', *, executable=None, on_link=None, save_bundle=None):
     executable = executable or shutil.which('cloudflared.exe')
     if not executable:
-        raise RuntimeError('Нужен cloudflared: winget install --id Cloudflare.cloudflared -e')
+        base = Path(os.environ.get('LOCALAPPDATA', str(Path.home() / 'AppData/Local'))) / '4PlayersCoop' / 'ConsoleAlpha1'
+        base.mkdir(parents=True, exist_ok=True)
+        executable = str(deps.cloudflare(base))
     async with relay.listen(0, limit=1, save_bundle=save_bundle) as server:
         port = server.sockets[0].getsockname()[1]
         code = asyncio.get_running_loop().create_future()

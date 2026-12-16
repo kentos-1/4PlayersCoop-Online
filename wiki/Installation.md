@@ -4,7 +4,7 @@
 
 ## Что устанавливается
 
-На каждом ПК нужны собственная игра, Vodka и мод. `CoopEasy.exe` и PowerShell-блок сами создают отдельную копию Vodka, ставят VISE и плагин `coop_online.asi`. Исходную папку Vodka они не изменяют.
+На каждом ПК нужны собственная игра GTA VI `1.0.2.1` и Vodka `0.7.2`. Новая сборка `CoopEasy.exe` сама скачивает и устанавливает VISE `0.6.0`, плагин `coop_online.asi` и `cloudflared`. Исходную папку Vodka она не изменяет.
 
 Игра и Vodka в комплект не входят. Python, Git и VISE вручную ставить не нужно.
 
@@ -22,6 +22,7 @@ Start-Process "$env:USERPROFILE\Downloads\CoopEasy.exe"
 ### Что делает лаунчер
 
 - Проверяет выбранные файлы игры и Vodka.
+- Если в сборке нет VISE или плагина, скачивает VISE Runner `0.6.0` и `CoopOnline.zip`, проверяет SHA-256 и кладёт файлы в `%LOCALAPPDATA%\4PlayersCoop\Easy\runtime`.
 - Создаёт отдельную копию Vodka в `%LOCALAPPDATA%\4PlayersCoop\Easy\vodka-<хэш>-<хэш>`.
 - Копирует туда VISE, лицензию и `plugins/coop_online.asi`.
 - Запускает игру через эту копию Vodka.
@@ -37,6 +38,7 @@ Start-Process "$env:USERPROFILE\Downloads\CoopEasy.exe"
 | `...\Easy\vodka.log` | Журнал запуска Vodka |
 | `...\Easy\host-profiles\<id>\data` | Профиль сохранений хоста (новая сборка) |
 | `...\Easy\guest-profiles\<id>\data` | Профиль сохранений гостя (новая сборка) |
+| `...\Easy\runtime` | Автоматически установленные VISE и плагин (если их нет в сборке) |
 | `...\Easy\vodka-<хэш>-<хэш>` | Отдельная копия Vodka с VISE и модом |
 
 ### Обновление и удаление

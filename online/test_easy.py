@@ -108,6 +108,7 @@ class Launcher(unittest.TestCase):
             (assets/'plugins/coop_online.asi').write_bytes(b'mod')
             with patch.object(easy, 'BASE', directory/'easy'), patch.object(easy, 'ASSETS', assets), \
                     patch.object(easy, 'check_vodka'), patch.object(easy, 'cloudflare') as cloudflare, \
+                    patch.object(easy, 'ensure_assets', return_value=assets), \
                     patch.object(easy, 'launch', return_value=Mock(poll=lambda: None)) as launch:
                 (directory/'easy').mkdir()
                 (directory/'easy/ui.json').write_text(json.dumps({'language': 'ru'}), 'utf-8')
@@ -150,6 +151,7 @@ class Launcher(unittest.TestCase):
             with patch.object(easy, 'BASE', directory/'easy'), patch.object(easy, 'ASSETS', assets), \
                     patch.object(easy, 'check_vodka') as version, \
                     patch.object(easy, 'cloudflare') as cloudflare, \
+                    patch.object(easy, 'ensure_assets', return_value=assets), \
                     patch.object(easy, 'launch', return_value=Mock(poll=lambda:None)) as launch:
                 asyncio.run(self.guest_session(source))
                 launch.assert_called_once()

@@ -11,6 +11,7 @@
 | `online/i18n.py` | Английские и русские строки интерфейса |
 | `online/saves.py` | Снимок сохранений, передача и профили |
 | `online/vodka_settings.py` | Импорт настроек Vodka `0.7.2` |
+| `online/deps.py` | Автоматическая загрузка VISE, мода и `cloudflared` |
 | `online/client.py` | Консольный клиент `CoopOnline` |
 | `online/relay.py` | Локальный ретранслятор комнат |
 | `online/transport.py` | Протокол WebSocket |
@@ -71,6 +72,7 @@ Invoke-WebRequest 'https://github.com/letilav0/VISE/releases/download/v0.6.0/VIS
 - `test_easy.py` — пути, кэш, версия Vodka, ссылки, профили хоста и гостя;
 - `test_saves.py` — снимок, архивы, передача сохранений;
 - `test_vodka_settings.py` — импорт настроек Vodka;
+- `test_deps.py` — загрузка и проверка зависимостей;
 - `test_client.py`, `test_transport.py` — клиент и протокол.
 
 ## Проверка с одной игрой
